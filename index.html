@@ -60,7 +60,8 @@
     .group-sizes { display:flex;gap:24px;text-align:center;margin:28px 0; }
     .group-sizes > div { flex:1;min-width:0; }
     .group-preview { width:min(100%,260px);aspect-ratio:1;margin:18px auto 0;border:1px solid #aaa;background:#ddd; }
-    #main-preview { margin:18px auto 24px; }
+    #main-preview { width:min(100%,300px);margin:18px auto 0; }
+    #intermission-timer { font-variant-numeric:tabular-nums; }
     #debrief-response { display:block;width:100%;min-height:120px;padding:10px 12px;border:1px solid #999;border-radius:0;background:#fff;color:var(--ink);font:inherit;resize:vertical; }
     #debrief-response:focus-visible { outline:2px solid #222;outline-offset:3px; }
     .group-sizes strong { display:block;font-size:36px;font-weight:500;margin-top:12px; }
@@ -133,8 +134,7 @@
     </section>
     <section id="main-ready" class="panel" hidden>
       <h1 id="main-heading">Начало блока эксперимента</h1>
-      <p id="main-description"></p>
-      <div id="main-preview" class="group-preview" role="img" aria-label="Обзор группы"></div>
+      <div class="group-sizes"><div><span id="main-description"></span> <strong id="main-group-size"></strong> человек.<div id="main-preview" class="group-preview" role="img" aria-label="Обзор группы"></div></div></div>
       <p>Напоминаем, что Вы должны оценить привлекательность человека на фото при помощи клавиш 1-7 и ответить на вопрос «У Вас есть желание познакомиться с этим человеком?» (нет - 1 или да - 7).</p>
       <p>По окончании исследования Вы получите контакты нескольких людей ТОЛЬКО ИЗ ОДНОЙ группы (группа 1 или группа 2), случайно выбранной компьютерным алгоритмом.</p>
       <div class="actions"><button id="main-start">Начать блок</button></div>
@@ -142,6 +142,7 @@
     <section id="intermission" class="panel" hidden>
       <p>Первая часть эксперимента завершена. Сделайте короткий перерыв. Вы сможете продолжить через минуту.</p>
       <p>В следующей части Вам будет представлена другая группа участников: группа 2.</p>
+      <p class="help">До продолжения: <span id="intermission-timer" role="timer" aria-live="off">01:00</span></p>
       <div class="actions"><button id="intermission-continue" disabled>Продолжить</button></div>
     </section>
     <section id="exploratory" class="panel" hidden>
@@ -580,7 +581,7 @@
       }
       if(index>0 && CONFIG.paradigm==='split' && !state.intermissionShown) {
         state.intermissionShown=true;state.phase='intermission';state.intermissionStart=now();
-        $('intermission-continue').disabled=true;
+        updateIntermissionCountdown();
         session.intermission={after_block:state.block,before_block:session.condition_order[index],started_at:new Date().toISOString(),completed_at:null,duration_ms:null,minimum_duration_ms:INTERMISSION_MS};
         checkpoint();showPage('intermission');return;
       }
@@ -588,13 +589,20 @@
       const block=blockConfig(session.condition_order[index]);
       state.phase='main-ready';
       $('main-heading').textContent=index===0?'Первый этапа эксперимента.':'Второй этапа эксперимента.';
-      $('main-description').textContent=`Размер группы ${index+1}: ${block.total} человек.`;
+      $('main-description').textContent=`Размер группы ${index+1}: `;
+      $('main-group-size').textContent=block.total;
       $('main-preview').setAttribute('aria-label',`Обзор группы ${index+1}`);
       showGroupPreview('main-preview',block.id);
       $('main-start').textContent='Начать блок';
       checkpoint();showPage('main-ready');$('main-start').focus();
     }
 
+    function updateIntermissionCountdown(time=now()) {
+      const remaining=Math.max(0,Math.ceil((INTERMISSION_MS-(time-state.intermissionStart))/1000));
+      const text=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+      if($('intermission-timer').textContent!==text) $('intermission-timer').textContent=text;
+      $('intermission-continue').disabled=remaining>0;
+    }
     function continueAfterIntermission() {
       if(state.phase!=='intermission' || state.pausedAt!==null || now()-state.intermissionStart<INTERMISSION_MS) return;
       session.intermission.completed_at=new Date().toISOString();
@@ -779,7 +787,7 @@
       if (!state.active) return;
       if (state.pausedAt === null) {
         const time = now();
-        if(state.phase==='intermission') $('intermission-continue').disabled=time-state.intermissionStart<INTERMISSION_MS;
+        if(state.phase==='intermission') updateIntermissionCountdown(time);
         if(state.phase==='fixation' && !$('gallery').hidden && time-state.phaseStart>=state.trialTiming.galleryMs) {
           state.galleryActual=time-state.phaseStart;state.crossOnset=time;hideGallery();
         }
