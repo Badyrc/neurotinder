@@ -587,7 +587,7 @@
       state.blockIndex=index;
       const block=blockConfig(session.condition_order[index]);
       state.phase='main-ready';
-      $('main-heading').textContent=index===0?'Начало первого этапа эксперимента.':'Начало второго этапа эксперимента.';
+      $('main-heading').textContent=index===0?'Первый этапа эксперимента.':'Второй этапа эксперимента.';
       $('main-description').textContent=`Размер группы ${index+1}: ${block.total} человек.`;
       $('main-preview').setAttribute('aria-label',`Обзор группы ${index+1}`);
       showGroupPreview('main-preview',block.id);
