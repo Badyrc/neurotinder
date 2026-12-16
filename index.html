@@ -47,7 +47,7 @@
     #response { position: absolute; top: calc(50% + var(--face-height) / 2 + var(--experiment-unit) * .025); left: 50%; transform: translateX(-50%); width: min(calc(var(--experiment-unit) * 1.1), calc(100% - 28px)); text-align: center; }
     #response p { margin: 0 0 calc(var(--experiment-unit) * .03); font-size: calc(var(--experiment-unit) * .05); line-height: 1.2; }
     #scale { display: flex; justify-content: center; gap: calc(var(--experiment-unit) * .035); }
-    .rating { padding: 0; flex: 0 0 auto; width: calc(var(--experiment-unit) * .065); height: calc(var(--experiment-unit) * .065); border: 2px solid transparent; background: transparent; font-size: calc(var(--experiment-unit) * .05); line-height: 1; color: #111; }
+    .rating { padding: 0; flex: 0 0 auto; width: calc(var(--experiment-unit) * .075); height: calc(var(--experiment-unit) * .075); border: 4px solid transparent; background: transparent; font-size: calc(var(--experiment-unit) * .05); line-height: 1; color: #111; }
     .rating:hover, .rating:disabled { background: transparent; opacity: 1; }
     .rating.selected { border-color: #000; background: transparent; }
     .rating:focus { outline: none; }
@@ -58,15 +58,19 @@
     #pause { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--background); padding: 20px; }
     #pause .panel { width: min(540px, 100%); }
     .group-sizes { display:flex;gap:24px;text-align:center;margin:28px 0; }
-    .group-sizes > div { flex:1; }
+    .group-sizes > div { flex:1;min-width:0; }
+    .group-preview { width:min(100%,260px);aspect-ratio:1;margin:18px auto 0;border:1px solid #aaa;background:#ddd; }
+    #main-preview { margin:18px auto 24px; }
+    #debrief-response { display:block;width:100%;min-height:120px;padding:10px 12px;border:1px solid #999;border-radius:0;background:#fff;color:var(--ink);font:inherit;resize:vertical; }
+    #debrief-response:focus-visible { outline:2px solid #222;outline-offset:3px; }
     .group-sizes strong { display:block;font-size:36px;font-weight:500;margin-top:12px; }
     #binary-scale { display:flex;justify-content:center;gap:calc(var(--experiment-unit) * .1); }
-    .binary-choice { padding:0;width:calc(var(--experiment-unit) * .24);height:calc(var(--experiment-unit) * .065);border:2px solid transparent;background:transparent;font-size:calc(var(--experiment-unit) * .05);line-height:1;color:#111; }
+    .binary-choice { padding:0;width:calc(var(--experiment-unit) * .25);height:calc(var(--experiment-unit) * .075);border:4px solid transparent;background:transparent;font-size:calc(var(--experiment-unit) * .05);line-height:1;color:#111; }
     .binary-choice:hover,.binary-choice:disabled { background:transparent;opacity:1; }
     .binary-choice.selected { border-color:#000; }
     #response #binary-help { margin:calc(var(--experiment-unit) * .02) 0 0;font-size:calc(var(--experiment-unit) * .028); }
     #self-attractiveness-scale { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:24px 0 8px; }
-    .self-rating { padding:10px 0;border:2px solid transparent;background:transparent;font-size:22px;line-height:1; }
+    .self-rating { padding:12px 0;border:4px solid transparent;background:transparent;font-size:22px;line-height:1; }
     .self-rating:hover { background:transparent; }
     .self-rating.selected { border-color:#000; }
     .self-rating:focus { outline:none; }
@@ -107,37 +111,38 @@
     <section id="instructions" class="panel" hidden>
       <h1>Инструкция</h1>
       <p>Спасибо, что решили принять участие в нашем исследовании!</p>
-      <p>Мы изучаем поведение людей в дейтинговых сервисах, результаты исследования могут использоваться для разработки приложений для дейтинга с использованием нейросетей, корректирующей демонстрацию анкет, основываясь на выборах человека.</p>
-      <p>Вам предстоит выбрать партнера для встречи по фотографиям доставленные другими участниками (студентами). Для этого оцените привлекательность человека на фото при помощи клавиш 1-7 и ответьте на вопрос «У Вас есть желание познакомиться с этим человеком?» (нет - 1 или да - 7).</p>
+      <p>Мы изучаем поведение людей в дейтинговых сервисах. Результаты исследования могут использоваться для разработки приложений для дейтинга с использованием нейросетей, корректирующих демонстрацию анкет на основе выбора человека.</p>
+      <p>Вам предстоит выбрать партнера для встречи по фотографиям, предоставленным другими участниками (студентами). Для этого оцените привлекательность человека на фото при помощи клавиш 1-7 и ответьте на вопрос «У Вас есть желание познакомиться с этим человеком?» (нет - 1 или да - 7).</p>
       <p id="response-time-instructions">На оценку привлекательности каждого лица у Вас есть 4 секунды. Если Вы не поставите оценку за это время, эксперимент перейдет к следующей анкете. На ответ о желании познакомиться с человеком отводится 4 секунды. Постарайтесь отвечать вовремя.</p>
-      <p>В ходе эксперимента Вам будут представлены две разные группы участников: группа 1, группа 2. Между предъявлении фотографии группы 1 и группы 2 будет короткий перерыв.</p>
-      <p>По окончанию исследования вы получите контакт нескольких людей ТОЛЬКО ИЗ ОДНОЙ группы, случайно выбранной компьютерным алгоритмом (группа 1 или группы 2)</p>
+      <p>В ходе эксперимента Вам будут представлены две разные группы участников: группа 1, группа 2. Между показом фотографий группы 1 и группы 2 будет короткий перерыв.</p>
+      <p>По окончании исследования Вы получите контакты нескольких людей ТОЛЬКО ИЗ ОДНОЙ группы, случайно выбранной компьютерным алгоритмом (группы 1 или группы 2).</p>
       <div class="actions"><button id="instructions-continue">Продолжить</button></div>
     </section>
 
     <section id="practice-ready" class="panel" hidden>
       <h1>Начало тестового блока</h1>
-      <p>Для того чтобы ознакомится с процедурой исследования вы пройдете несколько тестовых проб с изображениями людей сгенерированных с помощью нейросетей</p>
+      <p>Для того чтобы ознакомиться с процедурой исследования, Вы пройдете несколько тестовых проб с изображениями людей, сгенерированными с помощью нейросетей.</p>
       <p id="loading-status" class="muted" role="status">Подготовка фотографий…</p>
       <div class="actions"><button id="start" disabled>Начать тестовый блок</button></div>
     </section>
     <section id="allocation" class="panel" hidden>
-      <p>Компьютер случайным образом разделил участников спиддейтинга на две группы</p>
-      <div class="group-sizes"><div>Размер группы 1:<strong id="group-size-first"></strong> участников</div><div>Размер группы 2:<strong id="group-size-second"></strong> участников</div></div>
+      <p>Спасибо за прохождение тестовых проб. Теперь мы перейдем к основной части эксперимента.</p>
+      <p>Компьютер случайным образом разделил участников спиддейтинга на две группы.</p>
+      <div class="group-sizes"><div>Размер группы 1:<strong id="group-size-first"></strong> участников<div id="group-preview-first" class="group-preview" role="img" aria-label="Обзор группы 1"></div></div><div>Размер группы 2:<strong id="group-size-second"></strong> участников<div id="group-preview-second" class="group-preview" role="img" aria-label="Обзор группы 2"></div></div></div>
       <div class="actions"><button id="allocation-continue">Продолжить</button></div>
     </section>
     <section id="main-ready" class="panel" hidden>
       <h1 id="main-heading">Начало блока эксперимента</h1>
-      <p id="group-transition" lang="ru" hidden>Теперь вы увидите группа участников.</p>
       <p id="main-description"></p>
-      <p>По окончанию исследования вы получите контакт нескольких людей ТОЛЬКО ИЗ ОДНОЙ группы, случайно выбранной компьютерным алгоритмом (группа 1 или группы 2)</p>
+      <div id="main-preview" class="group-preview" role="img" aria-label="Обзор группы"></div>
+      <p>Напоминаем, что Вы должны оценить привлекательность человека на фото при помощи клавиш 1-7 и ответить на вопрос «У Вас есть желание познакомиться с этим человеком?» (нет - 1 или да - 7).</p>
+      <p>По окончании исследования Вы получите контакты нескольких людей ТОЛЬКО ИЗ ОДНОЙ группы, случайно выбранной компьютерным алгоритмом (группы 1 или группы 2).</p>
       <div class="actions"><button id="main-start">Начать блок</button></div>
     </section>
     <section id="intermission" class="panel" hidden>
-      <p>Первая часть эксперимента завершена. Сделайте короткий перерыв.</p>
-      <p>В следующей части Вам будет представлена другая группа участников.</p>
-      <p>Когда будете готовы продолжить, нажмите ПРОБЕЛ.</p>
-      <div class="actions"><button id="intermission-continue">Продолжить</button></div>
+      <p>Первая часть эксперимента завершена. Сделайте короткий перерыв. Вы сможете продолжить через минуту.</p>
+      <p>В следующей части Вам будет представлена другая группа участников: группа 2.</p>
+      <div class="actions"><button id="intermission-continue" disabled>Продолжить</button></div>
     </section>
     <section id="exploratory" class="panel" hidden>
       <form id="exploratory-form">
@@ -152,6 +157,8 @@
           <button type="button" class="self-rating" data-self-rating="7" aria-pressed="false">7</button>
         </div>
         <div class="self-anchors"><span>Совершенно не привлекательным(ой)</span><span>Очень привлекательным(ой)</span></div>
+        <label id="debrief-question" for="debrief-response">Как Вы думаете, в чем была суть эксперимента?</label>
+        <textarea id="debrief-response" name="debrief-response" rows="4"></textarea>
         <div class="actions"><button id="exploratory-submit" type="submit" disabled>Завершить</button></div>
       </form>
     </section>
@@ -297,7 +304,8 @@
       const unit=Number.isInteger(value) && last===1 && lastTwo!==11?'секунда':!Number.isInteger(value) || (last>=2 && last<=4 && !(lastTwo>=12 && lastTwo<=14))?'секунды':'секунд';
       return secondsText(ms)+' '+unit;
     };
-    $('response-time-instructions').textContent=`На оценку привлекательности каждого лица у Вас есть ${secondsPhrase(CONFIG.ratingMs)}. Если Вы не поставите оценку за это время, эксперимент перейдет к следующей анкете. На ответ о желании познакомиться с человеком отводится ${secondsPhrase(CONFIG.acquaintanceMs)}.`;
+    $('response-time-instructions').textContent=`На оценку привлекательности каждого лица у Вас есть ${secondsPhrase(CONFIG.ratingMs)}. Если Вы не поставите оценку за это время, эксперимент перейдет к следующей анкете. На ответ о желании познакомиться с человеком отводится ${secondsPhrase(CONFIG.acquaintanceMs)}. Постарайтесь отвечать вовремя.`;
+    const INTERMISSION_MS=60000;
     const jitter=CONFIG.timingJitter;
     if(!jitter || !Number.isFinite(jitter.min) || !Number.isFinite(jitter.max) || jitter.min<1 || jitter.max<jitter.min) throw new Error('Некорректные границы случайной вариации интервалов.');
     const params = new URLSearchParams(location.search);
@@ -318,7 +326,7 @@
     let preparedCatalogue = null;
     let frameId = null;
     let localBackupAvailable = true;
-    const session = { version: '5.1', study_key: CONFIG.studyKey, paradigm: CONFIG.paradigm, is_preview: isPreview, condition_order: [], allocation_sequence: null, session_id: sessionId, started_at: null, completed_at: null, status: 'not_started', participant: null, trial_order: [], practice_trial_order: [], self_attractiveness: null, exploratory_responses: [], intermission: null, responses: state.rows, interruptions: state.pauseEvents, settings: {runMode: CONFIG.runMode, trialCount: CONFIG.trialCount, practiceCount: CONFIG.practiceCount, blocks: CONFIG.blocks, gallery: CONFIG.gallery, timingJitter: CONFIG.timingJitter, fixationMs: CONFIG.fixationMs, ratingMs: CONFIG.ratingMs, acquaintanceMs: CONFIG.acquaintanceMs, timeoutFeedbackMs: CONFIG.timeoutFeedbackMs, acquaintanceKeys: {no:1,yes:7}, skipAcquaintanceOnRatingTimeout:true, feedbackMs: CONFIG.feedbackMs}, prolific: {participant_id: params.get('PROLIFIC_PID'), study_id: params.get('STUDY_ID'), session_id: params.get('SESSION_ID')} };
+    const session = { version: '5.2', study_key: CONFIG.studyKey, paradigm: CONFIG.paradigm, is_preview: isPreview, condition_order: [], allocation_sequence: null, session_id: sessionId, started_at: null, completed_at: null, status: 'not_started', participant: null, trial_order: [], practice_trial_order: [], self_attractiveness: null, debrief_response: null, exploratory_responses: [], intermission: null, responses: state.rows, interruptions: state.pauseEvents, settings: {runMode: CONFIG.runMode, trialCount: CONFIG.trialCount, practiceCount: CONFIG.practiceCount, blocks: CONFIG.blocks, gallery: CONFIG.gallery, timingJitter: CONFIG.timingJitter, fixationMs: CONFIG.fixationMs, ratingMs: CONFIG.ratingMs, acquaintanceMs: CONFIG.acquaintanceMs, timeoutFeedbackMs: CONFIG.timeoutFeedbackMs, acquaintanceKeys: {no:1,yes:7}, skipAcquaintanceOnRatingTimeout:true, feedbackMs: CONFIG.feedbackMs, intermissionMs: INTERMISSION_MS}, prolific: {participant_id: params.get('PROLIFIC_PID'), study_id: params.get('STUDY_ID'), session_id: params.get('SESSION_ID')} };
     function showPage(id) {
       $('pages').hidden = false;
       for (const name of ['registration', 'instructions', 'practice-ready', 'allocation', 'main-ready', 'intermission', 'exploratory', 'complete', 'setup']) $(name).hidden = name !== id;
@@ -545,6 +553,11 @@
         state.galleries[block.id]={grid,tiles};
       }
     }
+    function showGroupPreview(targetId, blockId) {
+      const grid=state.galleries[blockId].grid.cloneNode(true);
+      grid.querySelectorAll('.gallery-tile').forEach(tile=>{tile.classList.remove('current');tile.removeAttribute('aria-current');});
+      $(targetId).replaceChildren(grid);
+    }
     function showGallery() {
       const gallery=state.galleries[state.block];
       $('gallery').replaceChildren(gallery.grid);
@@ -561,25 +574,29 @@
         state.allocationShown=true;state.phase='allocation';
         $('group-size-first').textContent=blockConfig(session.condition_order[0]).total;
         $('group-size-second').textContent=blockConfig(session.condition_order[1]).total;
+        showGroupPreview('group-preview-first',session.condition_order[0]);
+        showGroupPreview('group-preview-second',session.condition_order[1]);
         checkpoint();showPage('allocation');$('allocation-continue').focus();return;
       }
       if(index>0 && CONFIG.paradigm==='split' && !state.intermissionShown) {
         state.intermissionShown=true;state.phase='intermission';state.intermissionStart=now();
-        session.intermission={after_block:state.block,before_block:session.condition_order[index],started_at:new Date().toISOString(),completed_at:null,duration_ms:null};
-        checkpoint();showPage('intermission');$('intermission-continue').focus();return;
+        $('intermission-continue').disabled=true;
+        session.intermission={after_block:state.block,before_block:session.condition_order[index],started_at:new Date().toISOString(),completed_at:null,duration_ms:null,minimum_duration_ms:INTERMISSION_MS};
+        checkpoint();showPage('intermission');return;
       }
       state.blockIndex=index;
       const block=blockConfig(session.condition_order[index]);
       state.phase='main-ready';
-      $('main-heading').textContent=`Начало ${index+1} блока эксперимента`;
-      $('group-transition').hidden=index===0;
-      $('main-description').textContent=`Размер группы в ${index+1} блоке: ${block.total} человек`;
+      $('main-heading').textContent=index===0?'Начало первого этапа эксперимента.':'Начало второго этапа эксперимента.';
+      $('main-description').textContent=`Размер группы ${index+1}: ${block.total} человек.`;
+      $('main-preview').setAttribute('aria-label',`Обзор группы ${index+1}`);
+      showGroupPreview('main-preview',block.id);
       $('main-start').textContent='Начать блок';
       checkpoint();showPage('main-ready');$('main-start').focus();
     }
 
     function continueAfterIntermission() {
-      if(state.phase!=='intermission' || state.pausedAt!==null) return;
+      if(state.phase!=='intermission' || state.pausedAt!==null || now()-state.intermissionStart<INTERMISSION_MS) return;
       session.intermission.completed_at=new Date().toISOString();
       session.intermission.duration_ms=Math.round((now()-state.intermissionStart)*1000)/1000;
       blockReady();
@@ -762,6 +779,7 @@
       if (!state.active) return;
       if (state.pausedAt === null) {
         const time = now();
+        if(state.phase==='intermission') $('intermission-continue').disabled=time-state.intermissionStart<INTERMISSION_MS;
         if(state.phase==='fixation' && !$('gallery').hidden && time-state.phaseStart>=state.trialTiming.galleryMs) {
           state.galleryActual=time-state.phaseStart;state.crossOnset=time;hideGallery();
         }
@@ -806,13 +824,14 @@
       event.preventDefault();
       if(state.phase!=='exploratory' || state.pausedAt!==null || state.selfRating===null || state.exploratoryComplete) return;
       session.self_attractiveness=state.selfRating;
-      session.exploratory_responses=[{question_id:'self_attractiveness',question:$('self-attractiveness-question').textContent,rating:state.selfRating,rt_ms:Math.round((state.selfRatingTime-state.exploratoryOnset)*1000)/1000,input:state.selfRatingInput,timestamp:new Date().toISOString()}];
+      session.debrief_response=$('debrief-response').value.trim();
+      session.exploratory_responses=[{question_id:'self_attractiveness',question:$('self-attractiveness-question').textContent,rating:state.selfRating,rt_ms:Math.round((state.selfRatingTime-state.exploratoryOnset)*1000)/1000,input:state.selfRatingInput,timestamp:new Date().toISOString()}, {question_id:'debrief',question:$('debrief-question').textContent,response:session.debrief_response,timestamp:new Date().toISOString()}];
       state.exploratoryComplete=true;checkpoint();finishStudy(false);
     });
     $('start').addEventListener('click', startStudy);
     $('main-start').addEventListener('click', startMain);
     document.addEventListener('keydown', event => {
-      if (event.repeat) return;
+      if (event.repeat || (event.target.closest('textarea') && event.key!=='Escape')) return;
       if(state.phase==='instructions' && event.code==='Space') {event.preventDefault();showPracticeInstructions();}
       else if(state.phase==='allocation' && event.code==='Space') {event.preventDefault();blockReady();}
       else if (state.phase === 'practice-ready' && event.code === 'Space' && state.prepared) { event.preventDefault(); startStudy(); }
@@ -864,15 +883,16 @@
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
-    const columns = ['session_id','participant','session','gender','face_gender','allocation_sequence','condition_order','block','block_position','condition_size','condition_experimental_count','image_category','trial','trial_global','face_id','face_file','is_placeholder','rating','rt_ms','timed_out','input','pre_face_interval_ms','gallery_actual_ms','fixation_cross_actual_ms','fixation_actual_ms','response_window_actual_ms','interruptions','timestamp','acquaintance_choice','acquaintance_rt_ms','acquaintance_timed_out','acquaintance_input','acquaintance_completed','acquaintance_response_window_actual_ms','trial_complete','acquaintance_skipped','gallery_planned_ms','fixation_cross_planned_ms','attractiveness_feedback_planned_ms','attractiveness_feedback_actual_ms','acquaintance_feedback_planned_ms','acquaintance_feedback_actual_ms','self_attractiveness','timeout_feedback_planned_ms','timeout_feedback_actual_ms'];
+    const columns = ['session_id','participant','session','gender','face_gender','allocation_sequence','condition_order','block','block_position','condition_size','condition_experimental_count','image_category','trial','trial_global','face_id','face_file','is_placeholder','rating','rt_ms','timed_out','input','pre_face_interval_ms','gallery_actual_ms','fixation_cross_actual_ms','fixation_actual_ms','response_window_actual_ms','interruptions','timestamp','acquaintance_choice','acquaintance_rt_ms','acquaintance_timed_out','acquaintance_input','acquaintance_completed','acquaintance_response_window_actual_ms','trial_complete','acquaintance_skipped','gallery_planned_ms','fixation_cross_planned_ms','attractiveness_feedback_planned_ms','attractiveness_feedback_actual_ms','acquaintance_feedback_planned_ms','acquaintance_feedback_actual_ms','self_attractiveness','timeout_feedback_planned_ms','timeout_feedback_actual_ms','debrief_response'];
     const CSV_HEADERS_RU = {"session_key": "Ключ сеанса", "session_id": "Сеанс", "study_key": "Исследование", "paradigm": "Парадигма", "allocation_sequence": "Номер распределения", "order_json": "Порядок блоков (JSON)", "allocated_at": "Время распределения", "participant": "Участник", "gender": "Пол участника", "face_gender": "Пол на фотографиях", "status": "Статус", "started_at": "Начало", "completed_at": "Окончание", "saved_at": "Время сохранения", "save_token": "Ключ подтверждения", "response_count": "Число проб", "practice_count": "Тестовые пробы", "main_count": "Основные пробы", "block_counts_json": "Число проб по блокам (JSON)", "trial_row_start": "Начальная строка данных", "trial_row_capacity": "Число зарезервированных строк", "metadata_json": "Метаданные (JSON)", "condition_order": "Порядок условий", "block": "Блок", "block_position": "Позиция блока", "condition_size": "Размер группы", "condition_experimental_count": "Экспериментальных лиц в группе", "trial": "Проба в блоке", "trial_global": "Проба в сеансе", "image_category": "Категория изображения", "face_id": "Код лица", "face_file": "Файл лица", "is_placeholder": "Заглушка", "rating": "Привлекательность (1-7)", "rt_ms": "Время ответа: привлекательность (мс)", "timed_out": "Пропуск: привлекательность", "input": "Способ ответа: привлекательность", "pre_face_interval_ms": "Интервал перед лицом (мс)", "gallery_actual_ms": "Обзор (мс)", "fixation_cross_actual_ms": "Крест (мс)", "fixation_actual_ms": "Фиксация (мс)", "response_window_actual_ms": "Окно ответа: привлекательность (мс)", "interruptions": "Приостановки", "timestamp": "Время пробы", "acquaintance_choice": "Знакомство (0 - Нет, 1 - Да)", "acquaintance_rt_ms": "Время ответа: знакомство (мс)", "acquaintance_timed_out": "Пропуск: знакомство", "acquaintance_input": "Способ ответа: знакомство", "acquaintance_completed": "Вопрос о знакомстве завершен", "acquaintance_response_window_actual_ms": "Окно ответа: знакомство (мс)", "trial_complete": "Проба завершена", "acquaintance_skipped": "Вопрос о знакомстве пропущен", "gallery_planned_ms": "Обзор: запланировано (мс)", "fixation_cross_planned_ms": "Крест: запланировано (мс)", "attractiveness_feedback_planned_ms": "Рамка привлекательности: запланировано (мс)", "attractiveness_feedback_actual_ms": "Рамка привлекательности: фактически (мс)", "acquaintance_feedback_planned_ms": "Рамка знакомства: запланировано (мс)", "acquaintance_feedback_actual_ms": "Рамка знакомства: фактически (мс)", "self_attractiveness": "Самооценка привлекательности (1-7)", "timeout_feedback_planned_ms": "Сообщение о пропуске: запланировано (мс)", "timeout_feedback_actual_ms": "Сообщение о пропуске: фактически (мс)"};
+    CSV_HEADERS_RU.debrief_response='Предположение о сути эксперимента';
     function csvCell(value) {
       let text = value === null || value === undefined ? '' : String(value);
       // Avoid executing participant IDs or filenames as spreadsheet formulas.
       if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }
-    function saveCSV() { download('\uFEFF' + [columns.map(column=>csvCell(CSV_HEADERS_RU[column] || column)).join(','), ...state.rows.map(row => columns.map(column => csvCell(column==='self_attractiveness'?session.self_attractiveness:row[column])).join(','))].join('\r\n'), 'face-ratings-' + sessionId + '.csv', 'text/csv;charset=utf-8'); }
+    function saveCSV() { download('\uFEFF' + [columns.map(column=>csvCell(CSV_HEADERS_RU[column] || column)).join(','), ...state.rows.map(row => columns.map(column => csvCell(['self_attractiveness','debrief_response'].includes(column)?session[column]:row[column])).join(','))].join('\r\n'), 'face-ratings-' + sessionId + '.csv', 'text/csv;charset=utf-8'); }
     function saveJSON() { download(JSON.stringify(session, null, 2), 'face-ratings-' + sessionId + '.json', 'application/json'); }
     $('download-csv').addEventListener('click', saveCSV);
     $('download-json').addEventListener('click', saveJSON);
