@@ -28,7 +28,7 @@
     ul { padding-left: 23px; }
     li { margin: 8px 0; }
     #task { position: fixed; inset: 0; background: var(--background); overflow: auto; scrollbar-gutter: stable both-edges; }
-    #trial-count { position:absolute;top:20px;left:24px;font-size:clamp(16px,2vh,20px);font-weight:500;line-height:1.2;color:#111; }
+    #trial-count { position:absolute;top:20px;left:24px;font-size:clamp(23px,3vh,30px);font-weight:500;line-height:1.2;color:#111; }
     /* Centre only the square; the heading above it never changes the fixation alignment. */
     #gallery-stage { position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--experiment-unit) * .72);height:calc(var(--experiment-unit) * .72); }
     #gallery-count { position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);margin:0;white-space:nowrap;font-size:clamp(24px,3.4vh,34px);font-weight:500;line-height:1.2;color:#111; }
@@ -38,7 +38,14 @@
     .gallery-tile img { width:100%;height:100%;object-fit:cover;display:block; }
     .gallery-tile::before { content:"";position:absolute;inset:0;border:1px solid #888;pointer-events:none; }
     .gallery-tile.current::after { content:"";position:absolute;inset:0;border:4px solid #000;pointer-events:none; }
+    .gallery-tile.seen img { opacity:.5; }
     .gallery-empty { background:#ddd; }
+    #attention-check { position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);width:min(720px,90vw);margin:0;text-align:center;font-size:clamp(16px,2.4vh,23px);line-height:1.35;color:#111; }
+    .allocation-progress { display:flex;align-items:center;justify-content:center;gap:12px;min-height:110px; }
+    .allocation-progress p { margin:0; }
+    .allocation-spinner { width:18px;height:18px;flex:0 0 18px;border:2px solid #d2d2d2;border-top-color:#777;border-radius:50%;animation:allocation-spin .8s linear infinite; }
+    @keyframes allocation-spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { .allocation-spinner { animation:none; } }
     /* Both stimuli share this exact viewport-centred origin. The scale cannot move it. */
     #stimulus { position: absolute; left: 50%; top: 50%; width: calc(var(--face-height) * .75); height: var(--face-height); transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; }
     #face { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -126,6 +133,9 @@
       <p id="loading-status" class="muted" role="status">Подготовка фотографий…</p>
       <div class="actions"><button id="start" disabled>Начать тестовый блок</button></div>
     </section>
+    <section id="allocation-loading" class="panel" hidden>
+      <div class="allocation-progress" role="status"><span class="allocation-spinner" aria-hidden="true"></span><p>Компьютер распределяет группы...</p></div>
+    </section>
     <section id="allocation" class="panel" hidden>
       <p>Спасибо за прохождение тестовых проб. Теперь мы перейдем к основной части эксперимента.</p>
       <p>Компьютер случайным образом разделил участников спиддейтинга на две группы.</p>
@@ -160,6 +170,15 @@
         <div class="self-anchors"><span>Совершенно не привлекательным(ой)</span><span>Очень привлекательным(ой)</span></div>
         <label id="debrief-question" for="debrief-response">Как Вы думаете, в чем была суть эксперимента?</label>
         <textarea id="debrief-response" name="debrief-response" rows="4"></textarea>
+        <label id="group-sizes-question" for="group-sizes-response">Какого размера были две группы участников?</label>
+        <select id="group-sizes-response" name="group-sizes-response" required>
+          <option value="">Выберите вариант</option>
+        </select>
+        <label id="group-difference-question" for="group-difference-response">Как Вы думаете, были ли различия между двумя группами участников?</label>
+        <select id="group-difference-response" name="group-difference-response" required>
+          <option value="">Выберите вариант</option>
+          <option value="yes">Да</option><option value="no">Нет</option><option value="unsure">Затрудняюсь ответить</option>
+        </select>
         <div class="actions"><button id="exploratory-submit" type="submit" disabled>Завершить</button></div>
       </form>
     </section>
@@ -192,7 +211,7 @@
       <div id="gallery-count" aria-label="Номер фотографии в группе"></div>
       <div id="gallery" aria-label="Обзор текущей группы" hidden></div>
     </div>
-    <div id="stimulus"><span id="fixation" aria-label="Фиксационный крест">+</span><img id="face" alt="Фотография для оценки" hidden></div>
+    <div id="stimulus"><p id="attention-check" hidden>Проверка на внимание: пожалуйста, выберите «1» ниже.</p><span id="fixation" aria-label="Фиксационный крест">+</span><img id="face" alt="Фотография для оценки" hidden></div>
     <div id="response" hidden>
       <p id="rating-prompt">Оцените привлекательность человека на фото</p>
       <div id="scale" role="group" aria-labelledby="rating-prompt">
@@ -244,14 +263,14 @@
       "ratingCount": 15
     }
   ],
-  "fixationMs": 2000,
+  "fixationMs": 1700,
   "ratingMs": 4000,
   "feedbackMs": 200,
   "sheetsUrl": "",
   "gallery": {
     "durationMs": 1500,
     "representation": "faceless-avatar",
-    "fixationAfterMs": 2500
+    "fixationAfterMs": 2200
   },
   "folders": {
     "practice": "faces/{gender}/practice",
@@ -273,7 +292,13 @@
     "min": 1,
     "max": 1.25
   },
-  "timeoutFeedbackMs": 1000
+  "timeoutFeedbackMs": 1000,
+  "allocationLoadingMs": 2000,
+  "attentionCheck": {
+    "enabled": true,
+    "blockPosition": 2,
+    "expectedRating": 1
+  }
 }
   </script>
   <script>
@@ -307,6 +332,16 @@
     };
     $('response-time-instructions').textContent=`На оценку привлекательности каждого лица у Вас есть ${secondsPhrase(CONFIG.ratingMs)}. Если Вы не поставите оценку за это время, эксперимент перейдет к следующей анкете. На ответ о желании познакомиться с человеком отводится ${secondsPhrase(CONFIG.acquaintanceMs)}. Постарайтесь отвечать вовремя.`;
     const INTERMISSION_MS=60000;
+    const correctGroupSizes=CONFIG.blocks.map(block=>block.total).sort((a,b)=>a-b);
+    const groupSizeOptions=[correctGroupSizes,[20,60],[40,80],[40,100]];
+    const usedSizeOptions=new Set();
+    for(const sizes of groupSizeOptions) {
+      const value=sizes.join('/');
+      if(usedSizeOptions.has(value)) continue;
+      usedSizeOptions.add(value);
+      $('group-sizes-response').add(new Option(sizes.join(' и ')+' участников',value));
+    }
+    $('group-sizes-response').add(new Option('Не помню','dont_remember'));
     const jitter=CONFIG.timingJitter;
     if(!jitter || !Number.isFinite(jitter.min) || !Number.isFinite(jitter.max) || jitter.min<1 || jitter.max<jitter.min) throw new Error('Некорректные границы случайной вариации интервалов.');
     const params = new URLSearchParams(location.search);
@@ -323,14 +358,14 @@
     let sessionId;
     try { sessionId=sessionStorage.getItem(attemptKey) || makeId();sessionStorage.setItem(attemptKey,sessionId); }
     catch { sessionId=makeId(); }
-    const state = { phase: 'registration', block: 'practice', blockIndex: -1, trial: -1, faces: [], blockFaces: {}, blockTrialFaces: {}, allocationShown: false, intermissionShown: false, intermissionStart: null, exploratoryComplete: false, exploratoryOnset: null, selfRating: null, selfRatingTime: null, selfRatingInput: null, trialTiming: null, galleries: {}, crossOnset: 0, galleryActual: 0, practiceFaces: [], rows: [], participant: null, phaseStart: 0, onset: 0, pausedAt: null, pausedTotal: 0, pauseEvents: [], lastRatingKey: null, active: false, starting: false, prepared: false };
+    const state = { phase: 'registration', block: 'practice', blockIndex: -1, trial: -1, faces: [], blockFaces: {}, blockTrialFaces: {}, allocationShown: false, allocationLoadingShown: false, seenFaces: new Set(), intermissionShown: false, intermissionStart: null, exploratoryComplete: false, exploratoryOnset: null, selfRating: null, selfRatingTime: null, selfRatingInput: null, trialTiming: null, galleries: {}, crossOnset: 0, galleryActual: 0, practiceFaces: [], rows: [], participant: null, phaseStart: 0, onset: 0, pausedAt: null, pausedTotal: 0, pauseEvents: [], lastRatingKey: null, active: false, starting: false, prepared: false };
     let preparedCatalogue = null;
     let frameId = null;
     let localBackupAvailable = true;
-    const session = { version: '5.2', study_key: CONFIG.studyKey, paradigm: CONFIG.paradigm, is_preview: isPreview, condition_order: [], allocation_sequence: null, session_id: sessionId, started_at: null, completed_at: null, status: 'not_started', participant: null, trial_order: [], practice_trial_order: [], self_attractiveness: null, debrief_response: null, exploratory_responses: [], intermission: null, responses: state.rows, interruptions: state.pauseEvents, settings: {runMode: CONFIG.runMode, trialCount: CONFIG.trialCount, practiceCount: CONFIG.practiceCount, blocks: CONFIG.blocks, gallery: CONFIG.gallery, timingJitter: CONFIG.timingJitter, fixationMs: CONFIG.fixationMs, ratingMs: CONFIG.ratingMs, acquaintanceMs: CONFIG.acquaintanceMs, timeoutFeedbackMs: CONFIG.timeoutFeedbackMs, acquaintanceKeys: {no:1,yes:7}, skipAcquaintanceOnRatingTimeout:true, feedbackMs: CONFIG.feedbackMs, intermissionMs: INTERMISSION_MS}, prolific: {participant_id: params.get('PROLIFIC_PID'), study_id: params.get('STUDY_ID'), session_id: params.get('SESSION_ID')} };
+    const session = { version: '5.3', study_key: CONFIG.studyKey, paradigm: CONFIG.paradigm, is_preview: isPreview, condition_order: [], allocation_sequence: null, session_id: sessionId, started_at: null, completed_at: null, status: 'not_started', participant: null, trial_order: [], practice_trial_order: [], self_attractiveness: null, debrief_response: null, group_sizes_response: null, group_sizes_correct: null, group_difference_response: null, attention_check: null, allocation_preview: null, exploratory_responses: [], intermission: null, responses: state.rows, interruptions: state.pauseEvents, settings: {runMode: CONFIG.runMode, trialCount: CONFIG.trialCount, practiceCount: CONFIG.practiceCount, blocks: CONFIG.blocks, gallery: CONFIG.gallery, timingJitter: CONFIG.timingJitter, fixationMs: CONFIG.fixationMs, ratingMs: CONFIG.ratingMs, acquaintanceMs: CONFIG.acquaintanceMs, timeoutFeedbackMs: CONFIG.timeoutFeedbackMs, acquaintanceKeys: {no:1,yes:7}, skipAcquaintanceOnRatingTimeout:true, feedbackMs: CONFIG.feedbackMs, intermissionMs: INTERMISSION_MS, allocationLoadingMs: CONFIG.allocationLoadingMs, attentionCheck: CONFIG.attentionCheck}, prolific: {participant_id: params.get('PROLIFIC_PID'), study_id: params.get('STUDY_ID'), session_id: params.get('SESSION_ID')} };
     function showPage(id) {
       $('pages').hidden = false;
-      for (const name of ['registration', 'instructions', 'practice-ready', 'allocation', 'main-ready', 'intermission', 'exploratory', 'complete', 'setup']) $(name).hidden = name !== id;
+      for (const name of ['registration', 'instructions', 'practice-ready', 'allocation-loading', 'allocation', 'main-ready', 'intermission', 'exploratory', 'complete', 'setup']) $(name).hidden = name !== id;
       $('task').hidden = true;
     }
     function randomInt(maxExclusive) {
@@ -556,13 +591,19 @@
     }
     function showGroupPreview(targetId, blockId) {
       const grid=state.galleries[blockId].grid.cloneNode(true);
-      grid.querySelectorAll('.gallery-tile').forEach(tile=>{tile.classList.remove('current');tile.removeAttribute('aria-current');});
+      grid.querySelectorAll('.gallery-tile').forEach(tile=>{tile.classList.remove('current','seen');tile.removeAttribute('aria-current');});
       $(targetId).replaceChildren(grid);
     }
     function showGallery() {
       const gallery=state.galleries[state.block];
       $('gallery').replaceChildren(gallery.grid);
-      gallery.tiles.forEach((tile,index) => {const current=index===state.blockFaces[state.block].findIndex(face=>face.id===currentFaces()[state.trial].id);tile.classList.toggle('current',current);tile.setAttribute('aria-current',current?'true':'false');});
+      const currentIndex=state.blockFaces[state.block].findIndex(face=>face.id===currentFaces()[state.trial].id);
+      gallery.tiles.forEach((tile,index) => {
+        const current=index===currentIndex;
+        const seen=state.seenFaces.has(state.blockFaces[state.block][index].id);
+        tile.classList.toggle('current',current);tile.classList.toggle('seen',seen);
+        tile.setAttribute('aria-current',current?'true':'false');
+      });
       $('gallery-count').textContent=$('trial-count').textContent;
       $('gallery-stage').hidden=false;
       $('gallery').hidden=false;$('stimulus').hidden=true;
@@ -571,6 +612,11 @@
     function blockReady() {
       const index = state.block === 'practice' ? 0 : state.blockIndex+1;
       if(index >= session.condition_order.length) { finishStudy(false);return; }
+      if(index===0 && CONFIG.paradigm==='split' && !state.allocationLoadingShown) {
+        state.allocationLoadingShown=true;state.phase='allocation-loading';state.phaseStart=now();
+        session.allocation_preview={planned_ms:CONFIG.allocationLoadingMs,actual_ms:null};
+        checkpoint();showPage('allocation-loading');return;
+      }
       if(index===0 && CONFIG.paradigm==='split' && !state.allocationShown) {
         state.allocationShown=true;state.phase='allocation';
         $('group-size-first').textContent=blockConfig(session.condition_order[0]).total;
@@ -661,6 +707,7 @@
       try { await allocateOrder(); }
       catch(error) { $('loading-status').textContent=error.message+' Повторите попытку после восстановления соединения.';$('start').disabled=false;return; }
       finally { state.starting=false; }
+      scheduleAttentionCheck();
       session.trial_order=session.condition_order.flatMap(id=>session.block_trial_orders[id]);
       state.active = true;
       session.started_at = new Date().toISOString();
@@ -675,8 +722,22 @@
       frameId = requestAnimationFrame(tick);
       if (document.hidden) pauseStudy('hidden');
     }
+    function scheduleAttentionCheck() {
+      const settings=CONFIG.attentionCheck;
+      if(!settings.enabled || CONFIG.paradigm!=='split') return;
+      const blockId=session.condition_order[settings.blockPosition-1];
+      const count=state.blockTrialFaces[blockId].length;
+      // A single existing face trial, sampled away from the endpoints when possible.
+      const index=count>2?1+randomInt(count-2):randomInt(count);
+      session.attention_check={block_id:blockId,block_position:settings.blockPosition,trial:index+1,expected_rating:settings.expectedRating,presented:false,observed_rating:null,passed:null,timed_out:null};
+    }
+    function isAttentionTrial() {
+      const check=session.attention_check;
+      return Boolean(check && state.block===check.block_id && state.trial+1===check.trial);
+    }
     function nextTrial() {
       $('timeout-notice').hidden=true;
+      $('attention-check').hidden=true;
       state.trial++;
       const faces = currentFaces();
       if (state.trial >= faces.length) {
@@ -718,6 +779,9 @@
       hideGallery();
       $('fixation').hidden = true;
       $('face').hidden = false;
+      state.seenFaces.add(currentFaces()[state.trial].id);
+      $('attention-check').hidden=!isAttentionTrial();
+      if(isAttentionTrial()) session.attention_check.presented=true;
       $('response').hidden = false;
       $('rating-prompt').textContent='Оцените привлекательность человека на фото';
       $('scale').hidden=false;$('rating-anchors').hidden=false;
@@ -732,7 +796,10 @@
       if (rating !== null && elapsed >= CONFIG.ratingMs) { recordResponse(null, 'timeout', responseTime); return; }
       const face = currentFaces()[state.trial];
       const condition = state.block === 'practice' ? null : blockConfig(state.block);
-      state.rows.push({session_id: sessionId, participant: state.participant.id, session: state.participant.session, gender: state.participant.gender, face_gender: state.participant.face_gender, allocation_sequence: session.allocation_sequence, condition_order: session.condition_order.join('/'), block: state.block, block_position: condition ? state.blockIndex+1 : 0, condition_size: condition ? condition.total : CONFIG.practiceCount, condition_experimental_count: condition ? condition.experimentalCount : null, image_category: face.category, trial: state.trial + 1, trial_global: state.rows.length + 1, face_id: face.id, face_file: face.file, is_placeholder: face.placeholder, timeout_feedback_planned_ms:null, timeout_feedback_actual_ms:null, gallery_planned_ms:state.trialTiming.galleryMs, fixation_cross_planned_ms:state.trialTiming.fixationMs, attractiveness_feedback_planned_ms:rating===null?null:state.trialTiming.attractivenessFeedbackMs, attractiveness_feedback_actual_ms:null, acquaintance_feedback_planned_ms:null, acquaintance_feedback_actual_ms:null, acquaintance_choice:null, acquaintance_rt_ms:null, acquaintance_timed_out:null, acquaintance_input:null, acquaintance_completed:false, acquaintance_skipped:false, acquaintance_response_window_actual_ms:null, trial_complete:false, rating, rt_ms: rating === null ? null : Math.round(elapsed * 1000) / 1000, timed_out: rating === null, input, pre_face_interval_ms: Math.round((state.onset - state.phaseStartFixation)*1000)/1000, gallery_actual_ms: Math.round(state.galleryActual*1000)/1000, fixation_cross_actual_ms: Math.round((state.onset-(state.crossOnset ?? state.onset))*1000)/1000, fixation_actual_ms: Math.round((state.onset-(state.crossOnset ?? state.onset))*1000)/1000, response_window_actual_ms: Math.round(elapsed * 1000) / 1000, interruptions: state.pauseEvents.filter(event => event.block === state.block && event.trial === state.trial + 1).length, timestamp: new Date().toISOString()});
+      const attention=isAttentionTrial();
+      $('attention-check').hidden=true;
+      if(attention) Object.assign(session.attention_check,{observed_rating:rating,passed:rating===CONFIG.attentionCheck.expectedRating,timed_out:rating===null});
+      state.rows.push({session_id: sessionId, participant: state.participant.id, session: state.participant.session, gender: state.participant.gender, face_gender: state.participant.face_gender, allocation_sequence: session.allocation_sequence, condition_order: session.condition_order.join('/'), block: state.block, block_position: condition ? state.blockIndex+1 : 0, condition_size: condition ? condition.total : CONFIG.practiceCount, condition_experimental_count: condition ? condition.experimentalCount : null, image_category: face.category, trial: state.trial + 1, trial_global: state.rows.length + 1, face_id: face.id, face_file: face.file, is_placeholder: face.placeholder, attention_check:attention, attention_expected_rating:attention?CONFIG.attentionCheck.expectedRating:null, attention_passed:attention?rating===CONFIG.attentionCheck.expectedRating:null, timeout_feedback_planned_ms:null, timeout_feedback_actual_ms:null, gallery_planned_ms:state.trialTiming.galleryMs, fixation_cross_planned_ms:state.trialTiming.fixationMs, attractiveness_feedback_planned_ms:rating===null?null:state.trialTiming.attractivenessFeedbackMs, attractiveness_feedback_actual_ms:null, acquaintance_feedback_planned_ms:null, acquaintance_feedback_actual_ms:null, acquaintance_choice:null, acquaintance_rt_ms:null, acquaintance_timed_out:null, acquaintance_input:null, acquaintance_completed:false, acquaintance_skipped:false, acquaintance_response_window_actual_ms:null, trial_complete:false, rating, rt_ms: rating === null ? null : Math.round(elapsed * 1000) / 1000, timed_out: rating === null, input, pre_face_interval_ms: Math.round((state.onset - state.phaseStartFixation)*1000)/1000, gallery_actual_ms: Math.round(state.galleryActual*1000)/1000, fixation_cross_actual_ms: Math.round((state.onset-(state.crossOnset ?? state.onset))*1000)/1000, fixation_actual_ms: Math.round((state.onset-(state.crossOnset ?? state.onset))*1000)/1000, response_window_actual_ms: Math.round(elapsed * 1000) / 1000, interruptions: state.pauseEvents.filter(event => event.block === state.block && event.trial === state.trial + 1).length, timestamp: new Date().toISOString()});
       if(rating===null) {
         const row=state.rows[state.rows.length-1];
         row.acquaintance_skipped=true;
@@ -787,6 +854,10 @@
       if (!state.active) return;
       if (state.pausedAt === null) {
         const time = now();
+        if(state.phase==='allocation-loading' && time-state.phaseStart>=CONFIG.allocationLoadingMs) {
+          session.allocation_preview.actual_ms=Math.round((time-state.phaseStart)*1000)/1000;
+          blockReady();
+        }
         if(state.phase==='intermission') updateIntermissionCountdown(time);
         if(state.phase==='fixation' && !$('gallery').hidden && time-state.phaseStart>=state.trialTiming.galleryMs) {
           state.galleryActual=time-state.phaseStart;state.crossOnset=time;hideGallery();
@@ -830,16 +901,23 @@
     selfButtons.forEach(button=>button.addEventListener('click',()=>selectSelfRating(Number(button.dataset.selfRating),'mouse')));
     $('exploratory-form').addEventListener('submit',event=>{
       event.preventDefault();
-      if(state.phase!=='exploratory' || state.pausedAt!==null || state.selfRating===null || state.exploratoryComplete) return;
+      if(state.phase!=='exploratory' || state.pausedAt!==null || state.selfRating===null || state.exploratoryComplete || !event.currentTarget.reportValidity()) return;
       session.self_attractiveness=state.selfRating;
       session.debrief_response=$('debrief-response').value.trim();
+      session.group_sizes_response=$('group-sizes-response').value;
+      session.group_sizes_correct=session.group_sizes_response===correctGroupSizes.join('/');
+      session.group_difference_response=$('group-difference-response').value;
       session.exploratory_responses=[{question_id:'self_attractiveness',question:$('self-attractiveness-question').textContent,rating:state.selfRating,rt_ms:Math.round((state.selfRatingTime-state.exploratoryOnset)*1000)/1000,input:state.selfRatingInput,timestamp:new Date().toISOString()}, {question_id:'debrief',question:$('debrief-question').textContent,response:session.debrief_response,timestamp:new Date().toISOString()}];
+      session.exploratory_responses.push(
+        {question_id:'group_sizes',question:$('group-sizes-question').textContent,response:session.group_sizes_response,answer_text:$('group-sizes-response').selectedOptions[0].textContent,correct:session.group_sizes_correct,timestamp:new Date().toISOString()},
+        {question_id:'group_difference',question:$('group-difference-question').textContent,response:session.group_difference_response,answer_text:$('group-difference-response').selectedOptions[0].textContent,timestamp:new Date().toISOString()}
+      );
       state.exploratoryComplete=true;checkpoint();finishStudy(false);
     });
     $('start').addEventListener('click', startStudy);
     $('main-start').addEventListener('click', startMain);
     document.addEventListener('keydown', event => {
-      if (event.repeat || (event.target.closest('textarea') && event.key!=='Escape')) return;
+      if (event.repeat || (event.target.closest('textarea,input,select') && event.key!=='Escape')) return;
       if(state.phase==='instructions' && event.code==='Space') {event.preventDefault();showPracticeInstructions();}
       else if(state.phase==='allocation' && event.code==='Space') {event.preventDefault();blockReady();}
       else if (state.phase === 'practice-ready' && event.code === 'Space' && state.prepared) { event.preventDefault(); startStudy(); }
@@ -891,16 +969,17 @@
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
-    const columns = ['session_id','participant','session','gender','face_gender','allocation_sequence','condition_order','block','block_position','condition_size','condition_experimental_count','image_category','trial','trial_global','face_id','face_file','is_placeholder','rating','rt_ms','timed_out','input','pre_face_interval_ms','gallery_actual_ms','fixation_cross_actual_ms','fixation_actual_ms','response_window_actual_ms','interruptions','timestamp','acquaintance_choice','acquaintance_rt_ms','acquaintance_timed_out','acquaintance_input','acquaintance_completed','acquaintance_response_window_actual_ms','trial_complete','acquaintance_skipped','gallery_planned_ms','fixation_cross_planned_ms','attractiveness_feedback_planned_ms','attractiveness_feedback_actual_ms','acquaintance_feedback_planned_ms','acquaintance_feedback_actual_ms','self_attractiveness','timeout_feedback_planned_ms','timeout_feedback_actual_ms','debrief_response'];
+    const columns = ['session_id','participant','session','gender','face_gender','allocation_sequence','condition_order','block','block_position','condition_size','condition_experimental_count','image_category','trial','trial_global','face_id','face_file','is_placeholder','rating','rt_ms','timed_out','input','pre_face_interval_ms','gallery_actual_ms','fixation_cross_actual_ms','fixation_actual_ms','response_window_actual_ms','interruptions','timestamp','acquaintance_choice','acquaintance_rt_ms','acquaintance_timed_out','acquaintance_input','acquaintance_completed','acquaintance_response_window_actual_ms','trial_complete','acquaintance_skipped','gallery_planned_ms','fixation_cross_planned_ms','attractiveness_feedback_planned_ms','attractiveness_feedback_actual_ms','acquaintance_feedback_planned_ms','acquaintance_feedback_actual_ms','self_attractiveness','timeout_feedback_planned_ms','timeout_feedback_actual_ms','debrief_response','attention_check','attention_expected_rating','attention_passed','group_sizes_response','group_sizes_correct','group_difference_response'];
     const CSV_HEADERS_RU = {"session_key": "Ключ сеанса", "session_id": "Сеанс", "study_key": "Исследование", "paradigm": "Парадигма", "allocation_sequence": "Номер распределения", "order_json": "Порядок блоков (JSON)", "allocated_at": "Время распределения", "participant": "Участник", "gender": "Пол участника", "face_gender": "Пол на фотографиях", "status": "Статус", "started_at": "Начало", "completed_at": "Окончание", "saved_at": "Время сохранения", "save_token": "Ключ подтверждения", "response_count": "Число проб", "practice_count": "Тестовые пробы", "main_count": "Основные пробы", "block_counts_json": "Число проб по блокам (JSON)", "trial_row_start": "Начальная строка данных", "trial_row_capacity": "Число зарезервированных строк", "metadata_json": "Метаданные (JSON)", "condition_order": "Порядок условий", "block": "Блок", "block_position": "Позиция блока", "condition_size": "Размер группы", "condition_experimental_count": "Экспериментальных лиц в группе", "trial": "Проба в блоке", "trial_global": "Проба в сеансе", "image_category": "Категория изображения", "face_id": "Код лица", "face_file": "Файл лица", "is_placeholder": "Заглушка", "rating": "Привлекательность (1-7)", "rt_ms": "Время ответа: привлекательность (мс)", "timed_out": "Пропуск: привлекательность", "input": "Способ ответа: привлекательность", "pre_face_interval_ms": "Интервал перед лицом (мс)", "gallery_actual_ms": "Обзор (мс)", "fixation_cross_actual_ms": "Крест (мс)", "fixation_actual_ms": "Фиксация (мс)", "response_window_actual_ms": "Окно ответа: привлекательность (мс)", "interruptions": "Приостановки", "timestamp": "Время пробы", "acquaintance_choice": "Знакомство (0 - Нет, 1 - Да)", "acquaintance_rt_ms": "Время ответа: знакомство (мс)", "acquaintance_timed_out": "Пропуск: знакомство", "acquaintance_input": "Способ ответа: знакомство", "acquaintance_completed": "Вопрос о знакомстве завершен", "acquaintance_response_window_actual_ms": "Окно ответа: знакомство (мс)", "trial_complete": "Проба завершена", "acquaintance_skipped": "Вопрос о знакомстве пропущен", "gallery_planned_ms": "Обзор: запланировано (мс)", "fixation_cross_planned_ms": "Крест: запланировано (мс)", "attractiveness_feedback_planned_ms": "Рамка привлекательности: запланировано (мс)", "attractiveness_feedback_actual_ms": "Рамка привлекательности: фактически (мс)", "acquaintance_feedback_planned_ms": "Рамка знакомства: запланировано (мс)", "acquaintance_feedback_actual_ms": "Рамка знакомства: фактически (мс)", "self_attractiveness": "Самооценка привлекательности (1-7)", "timeout_feedback_planned_ms": "Сообщение о пропуске: запланировано (мс)", "timeout_feedback_actual_ms": "Сообщение о пропуске: фактически (мс)"};
     CSV_HEADERS_RU.debrief_response='Предположение о сути эксперимента';
+    Object.assign(CSV_HEADERS_RU,{attention_check:'Проверка внимания',attention_expected_rating:'Ожидаемый ответ проверки внимания',attention_passed:'Проверка внимания пройдена',group_sizes_response:'Вспомненный размер групп',group_sizes_correct:'Размер групп указан верно',group_difference_response:'Предположение о различиях групп'});
     function csvCell(value) {
       let text = value === null || value === undefined ? '' : String(value);
       // Avoid executing participant IDs or filenames as spreadsheet formulas.
       if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     }
-    function saveCSV() { download('\uFEFF' + [columns.map(column=>csvCell(CSV_HEADERS_RU[column] || column)).join(','), ...state.rows.map(row => columns.map(column => csvCell(['self_attractiveness','debrief_response'].includes(column)?session[column]:row[column])).join(','))].join('\r\n'), 'face-ratings-' + sessionId + '.csv', 'text/csv;charset=utf-8'); }
+    function saveCSV() { download('\uFEFF' + [columns.map(column=>csvCell(CSV_HEADERS_RU[column] || column)).join(','), ...state.rows.map(row => columns.map(column => csvCell(['self_attractiveness','debrief_response','group_sizes_response','group_sizes_correct','group_difference_response'].includes(column)?session[column]:row[column])).join(','))].join('\r\n'), 'face-ratings-' + sessionId + '.csv', 'text/csv;charset=utf-8'); }
     function saveJSON() { download(JSON.stringify(session, null, 2), 'face-ratings-' + sessionId + '.json', 'application/json'); }
     $('download-csv').addEventListener('click', saveCSV);
     $('download-json').addEventListener('click', saveJSON);
